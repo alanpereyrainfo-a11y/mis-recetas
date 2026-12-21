@@ -13,24 +13,44 @@
   --bg:#070b16; --bg2:#0d1428; --panel:#0f1830; --panel2:#131f3d;
   --gold:#d4af37; --gold2:#f3d98b; --brass:#b08d57; --dim:#8a7a55;
   --ink:#ece4cf; --muted:#a59f8f; --line:rgba(212,175,55,.35);
+  --teal:#2dd4bf; --emerald:#10b981; --violet:#a78bfa; --coral:#fb7185; --sky:#38bdf8;
+  --glass:linear-gradient(145deg,rgba(255,255,255,.085),rgba(17,27,54,.55));
+  --glass-strong:linear-gradient(145deg,rgba(255,255,255,.11),rgba(15,24,48,.76));
+  --glass-border:rgba(255,255,255,.15);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 16px 40px rgba(0,0,0,.42);
   --display:"Poiret One","Didot","Bodoni 72","Futura","Century Gothic","Avenir Next",serif;
   --body:"Josefin Sans","Futura","Avenir Next","Century Gothic","Segoe UI",system-ui,sans-serif;
   --r:4px;
+  --rg:18px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.45;min-height:100vh;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.45;min-height:100vh;overflow-x:hidden;
   background-image:
     radial-gradient(ellipse at 50% -10%,rgba(212,175,55,.13),transparent 60%),
     repeating-linear-gradient(45deg,rgba(212,175,55,.025) 0 1px,transparent 1px 22px),
     repeating-linear-gradient(-45deg,rgba(212,175,55,.025) 0 1px,transparent 1px 22px);
   background-attachment:fixed}
+body.modal-open{overflow:hidden}
 a{color:inherit}
 button{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* ---------- Ambient Aurora Backdrop (Planificador) ---------- */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .7s ease;overflow:hidden}
+body.mode-plan .aurora{opacity:1}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.26;will-change:transform}
+.orb-1{width:520px;height:520px;top:-120px;left:-120px;background:radial-gradient(circle,rgba(212,175,55,.8),rgba(251,113,133,.35) 55%,transparent 75%);animation:orbFloat1 22s ease-in-out infinite alternate}
+.orb-2{width:580px;height:580px;top:24%;right:-180px;background:radial-gradient(circle,rgba(45,212,191,.75),rgba(56,189,248,.35) 55%,transparent 75%);animation:orbFloat2 26s ease-in-out infinite alternate}
+.orb-3{width:540px;height:540px;bottom:-180px;left:18%;background:radial-gradient(circle,rgba(167,139,250,.75),rgba(244,63,94,.28) 55%,transparent 75%);animation:orbFloat3 24s ease-in-out infinite alternate}
+@keyframes orbFloat1{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,45px) scale(1.12)}}
+@keyframes orbFloat2{from{transform:translate(0,0) scale(1)}to{transform:translate(-55px,65px) scale(1.08)}}
+@keyframes orbFloat3{from{transform:translate(0,0) scale(1)}to{transform:translate(45px,-50px) scale(1.14)}}
+
+header.hero,.bar,main,footer{position:relative;z-index:1}
+
 /* ---------- Header ---------- */
-header.hero{position:relative;overflow:hidden;text-align:center;padding:42px 18px 26px;border-bottom:1px solid var(--line)}
+header.hero{position:relative;overflow:hidden;text-align:center;padding:38px 18px 24px;border-bottom:1px solid var(--line)}
 .sun{position:absolute;left:50%;top:100%;width:900px;height:900px;transform:translate(-50%,-50%);pointer-events:none;opacity:.55}
 .sun svg{width:100%;height:100%;animation:spin 140s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -50,9 +70,35 @@ header.hero{position:relative;overflow:hidden;text-align:center;padding:42px 18p
 .stats{position:relative;display:flex;justify-content:center;gap:22px;margin-top:16px;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);animation:rise 1s .7s ease both}
 .stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--gold2);font-weight:400;letter-spacing:.05em}
 
-/* ---------- Toolbar ---------- */
-.bar{position:sticky;top:0;z-index:20;background:rgba(7,11,22,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+/* ---------- Sticky Toolbar & Top Mode Switcher ---------- */
+.bar{position:sticky;top:0;z-index:20;background:rgba(7,11,22,.82);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:max(10px,env(safe-area-inset-top));transition:border-color .35s,background .35s}
+body.mode-plan .bar{background:rgba(9,14,29,.76);border-bottom-color:rgba(255,255,255,.14)}
 .wrap{max-width:1180px;margin:0 auto}
+
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:relative;padding:4px;margin-bottom:10px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.mode-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;z-index:0;
+  background:linear-gradient(125deg,#d4af37 0%,#f3d98b 45%,#2dd4bf 100%);
+  box-shadow:0 4px 18px rgba(212,175,55,.28), 0 0 20px rgba(45,212,191,.18);
+  transition:transform .42s cubic-bezier(.55,.06,.18,1)}
+body.mode-plan .mode-ind{transform:translateX(100%);background:linear-gradient(125deg,#2dd4bf 0%,#a78bfa 52%,#f3d98b 100%);box-shadow:0 4px 20px rgba(167,139,250,.32),0 0 20px rgba(45,212,191,.25)}
+.mode-btn{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:none;border:0;padding:10px 10px 9px;border-radius:999px;cursor:pointer;
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--muted);transition:color .3s;white-space:nowrap}
+.mode-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;flex:0 0 auto}
+.mode-btn[aria-selected=true]{color:#07101f}
+.mode-btn .badge{font-size:.68rem;letter-spacing:.04em;padding:2px 7px 1px;border-radius:999px;background:rgba(255,255,255,.1);color:inherit;transition:background .3s}
+.mode-btn[aria-selected=true] .badge{background:rgba(7,16,31,.16)}
+@media (max-width:480px){
+  .mode-btn{font-size:.66rem;letter-spacing:.05em;padding:9px 6px 8px;gap:4px;min-width:0}
+  .mode-btn svg{width:13px;height:13px}
+  .mode-btn .badge{display:none}
+}
+
+.rec-controls{display:block}
+body.mode-plan .rec-controls{display:none}
+.plan-daybar-wrap{display:none}
+body.mode-plan .plan-daybar-wrap{display:block}
+
 .search{position:relative}
 .search input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:16px;padding:12px 40px 11px 42px;border-radius:var(--r);outline:none;transition:border-color .25s,box-shadow .25s}
 .search input::placeholder{color:#7d7766}
@@ -76,8 +122,23 @@ header.hero{position:relative;overflow:hidden;text-align:center;padding:42px 18p
 .chip.star[aria-pressed=true] .n{color:#3a2d08}
 .chip[disabled]{opacity:.35;cursor:default}
 
+/* ---------- Day Pills inside Sticky Bar (Planificador) ---------- */
+.day-pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.day-pills::-webkit-scrollbar{display:none}
+.day-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 7px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);color:var(--ink);font-size:.8rem;font-weight:400;letter-spacing:.06em;white-space:nowrap;
+  transition:all .25s ease}
+.day-pill:hover{border-color:rgba(45,212,191,.55);background:rgba(255,255,255,.09)}
+.day-pill[aria-pressed=true]{background:linear-gradient(125deg,rgba(45,212,191,.28),rgba(167,139,250,.32));border-color:rgba(45,212,191,.8);color:#fff;font-weight:600;
+  box-shadow:0 0 18px rgba(45,212,191,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.day-pill .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}
+.day-pill .dot.full{background:var(--teal);box-shadow:0 0 8px rgba(45,212,191,.8)}
+.day-pill .dot.part{background:var(--gold2)}
+
 /* ---------- Content ---------- */
 main{padding:6px 14px 60px}
+.view-section{display:block}
+.view-section.hidden{display:none}
 .result{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:14px 2px 4px}
 .result b{color:var(--gold2);font-weight:600}
 .sec{margin-top:22px}
@@ -136,14 +197,242 @@ main{padding:6px 14px 60px}
 .ing li::before{content:"";position:absolute;left:3px;top:.8em;width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg)}
 .pasos{list-style:none;counter-reset:p;margin:0;padding:0}
 .pasos li{counter-increment:p;position:relative;padding:6px 0 8px 40px;font-size:.95rem}
-.pasos li::before{content:counter(p);position:absolute;left:0;top:4px;width:27px;height:27px;display:grid;place-items:center;font-family:var(--display);font-size:1rem;color:var(--gold2);border:1px solid var(--gold);transform:rotate(45deg)}
-.pasos li::after{content:counter(p);position:absolute;left:0;top:4px;width:27px;height:27px;display:grid;place-items:center;font-family:var(--display);font-size:.95rem;color:var(--gold2)}
-.pasos li::before{content:""}
+.pasos li::before{content:"";position:absolute;left:0;top:4px;width:27px;height:27px;display:grid;place-items:center;font-family:var(--display);font-size:1rem;color:var(--gold2);border:1px solid var(--gold);transform:rotate(45deg)}
+.pasos li::after{content:counter(p);position:absolute;left:0;top:4px;width:27px;height:27px;display:grid;place-items:center;font-family:var(--display);font-size:1rem;color:var(--gold2)}
 .fuente{margin:14px 0 0;font-size:.76rem;color:var(--muted);font-style:italic;border-top:1px solid rgba(212,175,55,.15);padding-top:9px}
 .empty{text-align:center;padding:60px 20px;color:var(--muted)}
 .empty svg{width:110px;height:60px;display:block;margin:0 auto 14px}
 .empty p{font-family:var(--display);font-size:1.4rem;color:var(--gold2);margin:0 0 6px}
 mark{background:rgba(212,175,55,.3);color:inherit;border-radius:2px;padding:0 1px}
+
+/* =====================================================================
+   PLANIFICACIÓN SEMANAL — Glassmorphism & Aurora Gradients
+===================================================================== */
+.plan-wrap{padding-top:14px;display:flex;flex-direction:column;gap:20px}
+
+.glass-card{
+  position:relative;border-radius:var(--rg);
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+}
+
+.plan-hero{padding:20px;overflow:hidden}
+.plan-hero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(125deg,rgba(45,212,191,.55),rgba(167,139,250,.45),rgba(243,217,139,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.65}
+.plan-hero-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.plan-title-blk{min-width:0;flex:1 1 280px}
+.plan-kicker{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;font-weight:600;
+  color:var(--teal);margin-bottom:6px}
+.plan-kicker i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.plan-hero h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.65rem,5vw,2.35rem);letter-spacing:.05em;line-height:1.1;
+  background:linear-gradient(100deg,#fff 0%,var(--gold2) 45%,var(--teal) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.plan-hero p{margin:6px 0 0;font-size:.9rem;color:#c9c5b8;max-width:560px}
+
+.plan-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 5px;border-radius:999px;font-size:.76rem;font-weight:400;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e6e2d6}
+.stat-pill b{color:#fff;font-weight:600}
+.stat-pill.jump{cursor:pointer;border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.12);color:#ccfbf1;transition:transform .2s,background .2s,box-shadow .2s}
+.stat-pill.jump:hover{background:rgba(45,212,191,.22);box-shadow:0 0 18px rgba(45,212,191,.25);transform:translateY(-1px)}
+
+.plan-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn-grad{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px 10px;border-radius:999px;border:0;cursor:pointer;
+  font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#07101f;
+  background:linear-gradient(120deg,#f3d98b 0%,#2dd4bf 55%,#a78bfa 100%);background-size:180% 100%;
+  box-shadow:0 8px 24px rgba(45,212,191,.25),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:background-position .4s ease,transform .2s ease,box-shadow .25s ease}
+.btn-grad:hover{background-position:100% 0;transform:translateY(-1px);box-shadow:0 10px 28px rgba(167,139,250,.35)}
+.btn-grad:active{transform:translateY(0) scale(.98)}
+.btn-grad svg,.btn-glass svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;flex:0 0 auto}
+
+.btn-glass{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px 9px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#e6e2d6;
+  font-size:.78rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;
+  transition:background .2s,border-color .2s,color .2s,transform .2s}
+.btn-glass:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);color:#fff;transform:translateY(-1px)}
+.btn-glass.danger:hover{border-color:rgba(251,113,133,.6);background:rgba(251,113,133,.14);color:#fecdd3}
+.btn-glass.sm{padding:6px 11px 5px;font-size:.72rem;letter-spacing:.06em}
+.btn-glass.accent{border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.12);color:#ccfbf1}
+.btn-glass.accent:hover{background:rgba(45,212,191,.24);border-color:rgba(45,212,191,.8);color:#fff}
+
+/* ---------- Weekly Days Grid ---------- */
+.plan-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:820px){.plan-grid{grid-template-columns:repeat(2,1fr)}}
+.plan-grid.single-day{grid-template-columns:1fr;max-width:780px;margin:0 auto;width:100%}
+
+.day-card{padding:16px;display:flex;flex-direction:column;gap:12px;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+  opacity:0;animation:cardIn .45s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--di,0) * 45ms)}
+.day-card::after{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;border-radius:0 0 4px 4px;background:var(--day-accent,linear-gradient(90deg,var(--gold2),var(--teal)));opacity:.75}
+@media (hover:hover){.day-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 22px 48px rgba(0,0,0,.5)}}
+
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.day-head-left{display:flex;align-items:center;gap:10px}
+.day-name{margin:0;font-family:var(--display);font-weight:400;font-size:1.45rem;letter-spacing:.06em;color:#fff}
+.day-count{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px 2px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+.day-count.full{color:#99f6e4;border-color:rgba(45,212,191,.35);background:rgba(45,212,191,.1)}
+.day-mini-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--muted);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.day-mini-btn:hover{color:#fff;border-color:rgba(243,217,139,.5);background:rgba(243,217,139,.12)}
+.day-mini-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+.meals-stack{display:flex;flex-direction:column;gap:10px}
+
+.meal-slot{display:flex;gap:12px;align-items:stretch;padding:11px;border-radius:14px;
+  background:rgba(7,12,26,.46);border:1px solid rgba(255,255,255,.1);
+  transition:border-color .25s,background .25s,transform .2s}
+.meal-slot:hover{border-color:rgba(255,255,255,.22);background:rgba(12,20,42,.62)}
+.meal-thumb{position:relative;flex:0 0 84px;width:84px;min-height:84px;border-radius:11px;overflow:hidden;background:#0a1124;border:1px solid rgba(255,255,255,.14);cursor:pointer;padding:0;display:block}
+.plan-grid.single-day .meal-thumb{flex:0 0 108px;width:108px;min-height:108px}
+.meal-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.meal-slot:hover .meal-thumb img{transform:scale(1.07)}
+.meal-thumb .medal{width:100%;height:100%}
+.meal-body{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.meal-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.meal-tag{display:inline-flex;align-items:center;gap:4px;font-size:.64rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px 2px;border-radius:999px}
+.meal-tag.alm{background:rgba(243,217,139,.15);color:var(--gold2);border:1px solid rgba(243,217,139,.34)}
+.meal-tag.cen{background:rgba(167,139,250,.16);color:#ddd6fe;border:1px solid rgba(167,139,250,.36)}
+.meal-tag svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
+.meal-sub{font-size:.68rem;color:var(--muted);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.meal-title{margin:0;font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.2;color:#f7f3e8;cursor:pointer;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .2s;text-align:left;background:none;border:0;padding:0}
+.meal-title:hover{color:var(--gold2)}
+
+.meal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.meal-ing-n{font-size:.73rem;color:#9fb2c9}
+.meal-btns{display:flex;gap:6px;flex-wrap:wrap}
+
+.meal-slot.empty-slot{align-items:center;justify-content:space-between;padding:14px;border-style:dashed;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.02)}
+.empty-slot-info{display:flex;flex-direction:column;gap:4px}
+.empty-slot-txt{font-size:.86rem;color:var(--muted)}
+
+/* ---------- Ingredients Checklist Section ---------- */
+.ing-panel{padding:20px;overflow:hidden}
+.ing-panel::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(125deg,rgba(16,185,129,.55),rgba(45,212,191,.4),rgba(212,175,55,.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.65}
+.ing-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}
+.ing-head h3{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,4.5vw,2rem);letter-spacing:.05em;color:#fff}
+.ing-sub{margin:4px 0 0;font-size:.86rem;color:#b9c4d6}
+.ing-sub b{color:#99f6e4;font-weight:600}
+.ing-head-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+.prog-wrap{margin-bottom:16px}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:#cbd5e1;margin-bottom:6px;letter-spacing:.06em}
+.prog-pct{font-weight:600;color:var(--teal)}
+.prog-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.prog-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--emerald),var(--teal) 55%,var(--gold2));box-shadow:0 0 16px rgba(45,212,191,.55);transition:width .45s cubic-bezier(.25,.8,.25,1)}
+
+.ing-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.seg-group{display:inline-flex;flex-wrap:wrap;gap:5px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.seg-btn{border:0;background:transparent;color:#cbd5e1;padding:6px 12px 5px;border-radius:999px;font-size:.75rem;letter-spacing:.05em;cursor:pointer;transition:all .2s;white-space:nowrap}
+.seg-btn:hover{color:#fff}
+.seg-btn[aria-pressed=true]{background:linear-gradient(125deg,rgba(45,212,191,.3),rgba(167,139,250,.32));color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.seg-btn .cnt{opacity:.75;margin-left:4px;font-size:.7rem}
+
+.ing-search{position:relative;flex:1 1 200px;max-width:280px}
+.ing-search input{width:100%;background:rgba(7,12,26,.55);border:1px solid rgba(255,255,255,.14);color:var(--ink);font:inherit;font-size:15px;padding:8px 12px 7px 34px;border-radius:999px;outline:none;transition:border-color .2s,box-shadow .2s}
+.ing-search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.16)}
+.ing-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--teal);fill:none;stroke-width:1.8}
+
+.ing-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:760px){.ing-grid{grid-template-columns:repeat(2,1fr)}}
+
+.ing-item{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:11px 13px;border-radius:13px;cursor:pointer;
+  background:rgba(7,12,26,.44);border:1px solid rgba(255,255,255,.1);
+  transition:background .2s,border-color .2s,opacity .25s,transform .15s}
+.ing-item:hover{background:rgba(14,24,48,.66);border-color:rgba(45,212,191,.4)}
+.ing-item:active{transform:scale(.99)}
+.ing-item.have{opacity:.56;background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25)}
+.ing-chk{flex:0 0 22px;width:22px;height:22px;margin-top:1px;border-radius:7px;border:1.5px solid rgba(255,255,255,.32);background:rgba(255,255,255,.04);
+  display:grid;place-items:center;transition:all .22s ease}
+.ing-chk svg{width:13px;height:13px;stroke:#051512;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.5);transition:all .2s ease}
+.ing-item.have .ing-chk{background:linear-gradient(135deg,var(--emerald),var(--teal));border-color:transparent;box-shadow:0 0 12px rgba(45,212,191,.45)}
+.ing-item.have .ing-chk svg{opacity:1;transform:scale(1)}
+
+.ing-txt{min-width:0;flex:1}
+.ing-main{font-size:.93rem;color:#f4f0e4;line-height:1.3;transition:color .2s}
+.ing-item.have .ing-main{text-decoration:line-through;color:#9eb5ad}
+.ing-meta-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.ing-badge{font-size:.66rem;padding:2px 7px 1px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#b7c5d8;letter-spacing:.03em}
+.ing-badge.multi{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.32);color:#ddd6fe}
+.ing-details{margin-top:4px;font-size:.76rem;color:#96a6bc;line-height:1.35}
+
+/* Por plato view */
+.dish-groups{display:flex;flex-direction:column;gap:14px}
+.dish-group{padding:14px;border-radius:15px;background:rgba(7,12,26,.42);border:1px solid rgba(255,255,255,.1)}
+.dish-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.dish-group-title{display:flex;align-items:center;gap:10px;min-width:0}
+.dish-group-thumb{width:40px;height:40px;border-radius:9px;overflow:hidden;flex:0 0 40px;border:1px solid rgba(255,255,255,.15);background:#0a1124}
+.dish-group-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dish-group-name{margin:0;font-family:var(--display);font-size:1.15rem;color:#fff;font-weight:400;line-height:1.15}
+.dish-group-slot{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+
+.ing-empty{text-align:center;padding:32px 16px;color:var(--muted);font-size:.92rem}
+
+/* ---------- Modals (Glassmorphism) ---------- */
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(4,7,15,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:opacity .25s ease}
+@media (min-width:640px){.modal-backdrop{align-items:center;padding:20px}}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+
+.modal-sheet{width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:22px 22px 0 0;background:linear-gradient(155deg,rgba(20,32,64,.92),rgba(9,14,29,.96));
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.2);
+  transform:translateY(24px) scale(.98);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:640px){.modal-sheet{border-radius:22px;max-height:86vh}}
+.modal-backdrop.open .modal-sheet{transform:none}
+
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.modal-head h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.38rem;color:#fff;letter-spacing:.04em}
+.modal-head .sub{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-top:2px}
+.modal-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:1.3rem;cursor:pointer;display:grid;place-items:center;flex:0 0 auto;transition:background .2s}
+.modal-close:hover{background:rgba(255,255,255,.16)}
+
+.modal-body{padding:14px 18px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.1);background:rgba(7,11,22,.4)}
+
+/* Picker Modal List */
+.picker-search{position:relative;margin-bottom:10px}
+.picker-search input{width:100%;background:rgba(7,12,26,.65);border:1px solid rgba(255,255,255,.16);color:#fff;font:inherit;font-size:16px;padding:11px 14px 10px 40px;border-radius:12px;outline:none}
+.picker-search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+.picker-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--teal);fill:none;stroke-width:1.8}
+.picker-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.picker-chips::-webkit-scrollbar{display:none}
+.picker-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.picker-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 11px;border-radius:13px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:all .2s}
+.picker-item:hover{background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.5);transform:translateX(2px)}
+.picker-item.clear-slot{border-style:dashed;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.06);justify-content:center;padding:12px;color:#fecdd3;font-size:.84rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.picker-item.clear-slot:hover{background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.7);transform:none}
+.picker-thumb{width:54px;height:54px;border-radius:10px;overflow:hidden;flex:0 0 54px;background:#0a1124;border:1px solid rgba(255,255,255,.12)}
+.picker-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.picker-info{min-width:0;flex:1}
+.picker-name{font-family:var(--display);font-size:1.08rem;color:#fff;line-height:1.2}
+.picker-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:.73rem;color:#a5b4c8}
+.picker-used{font-size:.66rem;padding:2px 7px 1px;border-radius:999px;background:rgba(243,217,139,.14);border:1px solid rgba(243,217,139,.35);color:var(--gold2)}
+
+/* Detail Modal Content */
+.detail-photo{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(255,255,255,.14);background:#000}
+.detail-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;font-size:.85rem}
+.detail-ing-li{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.detail-ing-li.have-item{color:#86efac;text-decoration:line-through;opacity:.75}
+.detail-ing-tag{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px 1px;border-radius:999px;background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.35);flex:0 0 auto;text-decoration:none}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px 9px;border-radius:14px;
+  background:rgba(15,24,48,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(45,212,191,.5);color:#fff;font-size:.82rem;line-height:1.3;box-shadow:0 14px 36px rgba(0,0,0,.55);
+  transition:opacity .25s,transform .25s;width:max-content;max-width:calc(100vw - 28px)}
+.toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.toast button{border:0;background:rgba(45,212,191,.2);color:#99f6e4;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+
 footer{text-align:center;padding:26px 16px 40px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);border-top:1px solid var(--line)}
 .top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:46px;height:46px;border:1px solid var(--gold);background:rgba(7,11,22,.9);transform:rotate(45deg) scale(.6);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;cursor:pointer}
 .top.show{opacity:1;pointer-events:auto;transform:rotate(45deg) scale(1)}
@@ -152,12 +441,18 @@ footer{text-align:center;padding:26px 16px 40px;font-size:.72rem;letter-spacing:
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
-  .sun svg{animation:none}
-  .card{opacity:1}
+  .sun svg,.orb{animation:none}
+  .card,.day-card{opacity:1}
 }
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
 <header class="hero">
   <div class="sun" aria-hidden="true"><svg viewBox="-100 -100 200 200" id="sunburst"></svg></div>
   <svg class="crest" viewBox="0 0 74 46" aria-hidden="true">
@@ -172,26 +467,160 @@ footer{text-align:center;padding:26px 16px 40px;font-size:.72rem;letter-spacing:
 
 <div class="bar">
   <div class="wrap">
-    <div class="search" id="searchBox">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
-      <label for="q" class="sr">Buscar recetas</label>
-      <input id="q" type="search" placeholder="Receta, @autor o ingrediente…" autocomplete="off" enterkeyhint="search">
-      <button class="clear" id="clear" aria-label="Borrar búsqueda">×</button>
+    <div class="mode-switch" role="tablist" aria-label="Secciones principales" id="modeSwitch">
+      <span class="mode-ind" aria-hidden="true"></span>
+      <button class="mode-btn" role="tab" id="modeRec" data-mode="recetario" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Recetario</span>
+        <span class="badge" id="modeRecCount"></span>
+      </button>
+      <button class="mode-btn" role="tab" id="modePlan" data-mode="plan" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Planificación semanal</span>
+        <span class="badge" id="modePlanCount">14</span>
+      </button>
     </div>
-    <div class="tabs" role="tablist" id="tabs">
-      <span class="ind" id="ind"></span>
-      <button class="tab" role="tab" data-g="todas" aria-selected="true">Todas<span class="n"></span></button>
-      <button class="tab" role="tab" data-g="dulce" aria-selected="false">Dulces<span class="n"></span></button>
-      <button class="tab" role="tab" data-g="salada" aria-selected="false">Saladas<span class="n"></span></button>
+
+    <div class="rec-controls" id="recControls">
+      <div class="search" id="searchBox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+        <label for="q" class="sr">Buscar recetas</label>
+        <input id="q" type="search" placeholder="Receta, @autor o ingrediente…" autocomplete="off" enterkeyhint="search">
+        <button class="clear" id="clear" aria-label="Borrar búsqueda">×</button>
+      </div>
+      <div class="tabs" role="tablist" id="tabs">
+        <span class="ind" id="ind"></span>
+        <button class="tab" role="tab" data-g="todas" aria-selected="true">Todas<span class="n"></span></button>
+        <button class="tab" role="tab" data-g="dulce" aria-selected="false">Dulces<span class="n"></span></button>
+        <button class="tab" role="tab" data-g="salada" aria-selected="false">Saladas<span class="n"></span></button>
+      </div>
+      <div class="chips" id="chips" aria-label="Subgrupos"></div>
     </div>
-    <div class="chips" id="chips" aria-label="Subgrupos"></div>
+
+    <div class="plan-daybar-wrap" id="planDaybarWrap">
+      <div class="day-pills" id="dayPills" role="group" aria-label="Filtrar por día"></div>
+    </div>
   </div>
 </div>
 
 <main class="wrap">
-  <div class="result" id="result" aria-live="polite"></div>
-  <div id="list"></div>
+  <!-- Vista 1: Recetario -->
+  <section class="view-section" id="recetarioView">
+    <div class="result" id="result" aria-live="polite"></div>
+    <div id="list"></div>
+  </section>
+
+  <!-- Vista 2: Planificación semanal -->
+  <section class="view-section hidden" id="plannerView" aria-label="Planificación semanal">
+    <div class="plan-wrap">
+      <div class="glass-card plan-hero">
+        <div class="plan-hero-inner">
+          <div class="plan-title-blk">
+            <div class="plan-kicker"><i></i> Menú salado · Almuerzo y Cena</div>
+            <h2>Planificación semanal</h2>
+            <p>Organizá tus comidas de lunes a domingo con tus recetas saladas y tildá los ingredientes que ya tenés en casa.</p>
+            <div class="plan-pills" id="planSummaryPills"></div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn-grad" id="btnShuffleWeek" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              Generar otra semana
+            </button>
+            <button class="btn-glass danger" id="btnClearWeek" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              Limpiar semana
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-grid" id="planGrid"></div>
+
+      <section class="glass-card ing-panel" id="ingSection" aria-label="Lista de ingredientes">
+        <div class="ing-head">
+          <div>
+            <h3>Lista de ingredientes</h3>
+            <p class="ing-sub" id="ingSub"></p>
+          </div>
+          <div class="ing-head-actions">
+            <button class="btn-glass accent sm" id="btnCopyMissing" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar lo que falta
+            </button>
+            <button class="btn-glass sm" id="btnUncheckAll" type="button">Destildar todo</button>
+          </div>
+        </div>
+
+        <div class="prog-wrap">
+          <div class="prog-meta">
+            <span id="progLabel">Progreso de compra</span>
+            <span class="prog-pct" id="progPct">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+
+        <div class="ing-controls">
+          <div class="seg-group" id="ingScopeGroup" role="group" aria-label="Alcance de ingredientes"></div>
+          <div class="seg-group" id="ingModeGroup" role="group" aria-label="Vista de ingredientes">
+            <button class="seg-btn" type="button" data-imode="unified" aria-pressed="true">Lista unificada</button>
+            <button class="seg-btn" type="button" data-imode="bydish" aria-pressed="false">Por plato</button>
+          </div>
+          <div class="seg-group" id="ingFilterGroup" role="group" aria-label="Filtrar estado">
+            <button class="seg-btn" type="button" data-ifilter="all" aria-pressed="true">Todos<span class="cnt" id="cntAll"></span></button>
+            <button class="seg-btn" type="button" data-ifilter="missing" aria-pressed="false">Me faltan<span class="cnt" id="cntMissing"></span></button>
+            <button class="seg-btn" type="button" data-ifilter="have" aria-pressed="false">Ya los tengo<span class="cnt" id="cntHave"></span></button>
+          </div>
+          <div class="ing-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+            <label for="ingQ" class="sr">Filtrar ingredientes</label>
+            <input id="ingQ" type="search" placeholder="Filtrar ingrediente…" autocomplete="off">
+          </div>
+        </div>
+
+        <div id="ingList"></div>
+      </section>
+    </div>
+  </section>
 </main>
+
+<!-- Modal: Selector de receta salada -->
+<div class="modal-backdrop" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <h3 id="pickerTitle">Elegir receta salada</h3>
+        <div class="sub" id="pickerSub"></div>
+      </div>
+      <button class="modal-close" type="button" data-close="pickerModal" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="picker-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+        <input id="pickerQ" type="search" placeholder="Buscar receta salada, @autor o ingrediente…" autocomplete="off">
+      </div>
+      <div class="picker-chips" id="pickerChips"></div>
+      <div class="picker-list" id="pickerList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalle de receta -->
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <h3 id="detailTitle">Receta</h3>
+        <div class="sub" id="detailSub"></div>
+      </div>
+      <button class="modal-close" type="button" data-close="detailModal" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot" id="detailFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <footer>Recetas guardadas de Instagram y TikTok · hecho para Alan</footer>
 <button class="top" id="top" aria-label="Volver arriba"><span></span></button>
 
@@ -698,6 +1127,8 @@ footer{text-align:center;padding:26px 16px 40px;font-size:.72rem;letter-spacing:
 var RECETAS = JSON.parse(document.getElementById('recetas-data').textContent);
 var FOTOS = JSON.parse(document.getElementById('fotos-data').textContent || '{}');
 var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var BY_ID = {};
+RECETAS.forEach(function(r){ BY_ID[r.id] = r; });
 
 /* Orden de subgrupos según aparición */
 var ORDER = {dulce:[], salada:[]};
@@ -739,22 +1170,24 @@ function medal(r){
 }
 var FAN = '<svg class="fan" viewBox="0 0 34 18" aria-hidden="true"><g fill="none" stroke="#d4af37" stroke-width="1"><path d="M1 17A16 16 0 0 1 33 17"/><path d="M8 17A9 9 0 0 1 26 17"/><line x1="17" y1="17" x2="17" y2="1"/><line x1="17" y1="17" x2="5.7" y2="5.7"/><line x1="17" y1="17" x2="28.3" y2="5.7"/></g></svg>';
 var IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>';
-
 var TT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.4 2 4 4.5 4.2"/></svg>';
-/* Enlace al post original: si la receta trae "url" (https) se usa tal cual (TikTok u otra fuente); si no, se arma el de Instagram con el id. */
+var SUN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>';
+var MOON_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+var CHK_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+var DICE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>';
+
 function srcLink(r){ return (typeof r.url==='string' && /^https:\/\//.test(r.url)) ? r.url : 'https://www.instagram.com/p/'+encodeURIComponent(r.id)+'/'; }
 function isTT(r){ return /^https:\/\/([a-z0-9-]+\.)?tiktok\.com\//i.test(srcLink(r)); }
 
 function hl(text, q){
   var t = esc(text); if (!q) return t;
   var n = norm(text), out = '', i = 0, k;
-  /* resaltado insensible a acentos (las longitudes coinciden para letras latinas comunes) */
   if (n.length !== text.length) return t;
   while ((k = n.indexOf(q, i)) >= 0){ out += esc(text.slice(i,k)) + '<mark>' + esc(text.slice(k,k+q.length)) + '</mark>'; i = k + q.length; }
   return out + esc(text.slice(i));
 }
 
-var state = { g:'todas', sub:null, full:false, q:'' };
+var state = { mode:'recetario', g:'todas', sub:null, full:false, q:'' };
 var $ = function(id){ return document.getElementById(id); };
 
 function matches(r, ignoreSub){
@@ -787,21 +1220,29 @@ function card(r, i, q){
 }
 
 function render(){
-  var q = state.q, list = RECETAS.filter(function(r){ return matches(r); });
-  /* contadores de pestañas (respetan búsqueda y filtro "completa") */
-  var cnt = {todas:0,dulce:0,salada:0};
-  RECETAS.forEach(function(r){ var okQ = (!state.full || r._full) && (!q || q.split(/\s+/).every(function(t){return r._hay.indexOf(t)>=0;}));
-    if (okQ){ cnt.todas++; cnt[r.grupo]++; } });
-  document.querySelectorAll('.tab').forEach(function(t){ t.querySelector('.n').textContent = '('+cnt[t.dataset.g]+')'; });
+  var q = state.q.split(/\s+/).filter(Boolean)[0] || '';
+  var shown = RECETAS.filter(function(r){ return matches(r, false); });
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    var g = t.dataset.g, n = RECETAS.filter(function(r){ return g==='todas' || r.grupo===g; }).length;
+    t.querySelector('.n').textContent = n;
+  });
+
   renderChips();
-  $('result').innerHTML = '<b>'+list.length+'</b> '+(list.length===1?'receta':'recetas') + (q||state.sub||state.full||state.g!=='todas' ? ' de '+RECETAS.length : '');
-  if (!list.length){
-    $('list').innerHTML = '<div class="empty">'+FAN.replace('class="fan"','')+'<p>Nada por acá</p>Probá con otra palabra o cambiá el filtro.</div>'; return;
+
+  $('result').innerHTML = 'Mostrando <b>'+shown.length+'</b> de '+RECETAS.length+' recetas'
+    + (state.sub ? ' · '+esc(state.sub) : '') + (state.full ? ' · con receta completa' : '');
+
+  if (!shown.length){
+    $('list').innerHTML = '<div class="empty"><svg viewBox="0 0 110 60" aria-hidden="true"><g fill="none" stroke="#d4af37" stroke-width="1"><path d="M5 55A50 50 0 0 1 105 55"/><path d="M22 55A33 33 0 0 1 88 55"/><line x1="55" y1="55" x2="55" y2="5"/><line x1="55" y1="55" x2="19" y2="19"/><line x1="55" y1="55" x2="91" y2="19"/></g></svg><p>Sin coincidencias</p>Probá con otro término o limpiá los filtros.</div>';
+    return;
   }
-  var html = '', i = 0, groups = state.g==='todas' ? ['dulce','salada'] : [state.g];
+
+  var groups = state.g==='todas' ? ['dulce','salada'] : [state.g];
+  var html = '', i = 0;
   groups.forEach(function(g){
     (ORDER[g]||[]).forEach(function(sg){
-      var items = list.filter(function(r){ return r.grupo===g && r.subgrupo===sg; });
+      var items = shown.filter(function(r){ return r.grupo===g && r.subgrupo===sg; });
       if (!items.length) return;
       html += '<section class="sec"><h2 class="sec-h">'+FAN+esc(sg)+' <small>'+items.length+'</small>'+(state.g==='todas'?'<span class="tag">'+(g==='dulce'?'Dulce':'Salada')+'</span>':'')+'</h2><div class="grid">';
       items.forEach(function(r){ html += card(r, i++, q); });
@@ -823,7 +1264,655 @@ function renderChips(){
   $('chips').innerHTML = h;
 }
 
-/* Eventos */
+/* =====================================================================
+   PLANIFICACIÓN SEMANAL — lógica, persistencia e ingredientes
+===================================================================== */
+var DAYS = [
+  { k:'lun', label:'Lunes',     short:'Lun', accent:'linear-gradient(90deg,#f3d98b,#2dd4bf)' },
+  { k:'mar', label:'Martes',    short:'Mar', accent:'linear-gradient(90deg,#2dd4bf,#38bdf8)' },
+  { k:'mie', label:'Miércoles', short:'Mié', accent:'linear-gradient(90deg,#a78bfa,#2dd4bf)' },
+  { k:'jue', label:'Jueves',    short:'Jue', accent:'linear-gradient(90deg,#fb7185,#f3d98b)' },
+  { k:'vie', label:'Viernes',   short:'Vie', accent:'linear-gradient(90deg,#38bdf8,#a78bfa)' },
+  { k:'sab', label:'Sábado',    short:'Sáb', accent:'linear-gradient(90deg,#f3d98b,#fb7185)' },
+  { k:'dom', label:'Domingo',   short:'Dom', accent:'linear-gradient(90deg,#10b981,#f3d98b)' }
+];
+var SLOTS = [
+  { k:'almuerzo', label:'Almuerzo', short:'Alm', cls:'alm', ic:SUN_IC },
+  { k:'cena',     label:'Cena',     short:'Cen', cls:'cen', ic:MOON_IC }
+];
+
+/* Recetas saladas disponibles y exclusiones para el armado automático (bebidas, tips, condimentos o panes solos) */
+var SALADAS = RECETAS.filter(function(r){ return r.grupo === 'salada'; });
+var AUTO_EXCLUDE = {
+  'tt-7245310443051355419':1, /* Negroni */
+  'tt-7715507605464108291':1, /* Cómo arreglar masa de pizza */
+  'tt-7085761179250855173':1, /* Ajos confitados */
+  'CECrQpFioPC':1,            /* Guacamole */
+  'DZ5c8wQBW9X':1,            /* Chips de aros de cebolla */
+  'BwHrvfzn3Cj':1,            /* Papas crocantes al horno */
+  'B3rqVnxAXbM':1,            /* Espárragos gratinados */
+  'B61APz-heGP':1,            /* 3 recetas fáciles (genérico) */
+  'B9sIzTNlWWI':1,            /* Combo 41 ing */
+  'B1xLM5sFY7W':1,            /* Plato rápido */
+  'B3nlo9rA69R':1,            /* Día de la Madre */
+  'B3mu-EJhR52':1,            /* Receta saludable */
+  'B9IhHAAlIOQ':1,            /* 4 tipos de ñoquis */
+  'tt-7122960508323482886':1, /* Meal prep 3 opciones */
+  'tt-7038763504194686214':1, /* Meal prep 4 platos */
+  'tt-7085848846693059845':1, /* Meal prep 2 kg carne */
+  'tt-7682941266795056392':1, /* Meal prep básico combo */
+  'tt-7682542867847466261-c':1/* Verduras al horno guarnición */
+};
+
+function isGoodMainDish(r){
+  if (!r || r.grupo !== 'salada') return false;
+  if (AUTO_EXCLUDE[r.id]) return false;
+  if (r.subgrupo === 'Panes y chipá') return false;
+  if (!r.ingredientes || r.ingredientes.length < 4) return false;
+  if (!r.pasos || r.pasos.length < 3) return false;
+  return true;
+}
+
+var MAIN_POOL = SALADAS.filter(isGoodMainDish);
+var MAIN_POOL_PHOTO = MAIN_POOL.filter(function(r){ return !!FOTOS[r.id]; });
+
+/* Semana inicial curada con 14 platos salados variados, completos y con foto */
+var DEFAULT_WEEK = {
+  lun: { almuerzo:'tt-7391977873713679622', cena:'B_h7-K4J9fo' },
+  mar: { almuerzo:'tt-7364761156684156192', cena:'B1_q7f5FVCs' },
+  mie: { almuerzo:'tt-7393083354821840133', cena:'tt-7193767016350764293' },
+  jue: { almuerzo:'Bwhbl_wBGlT',            cena:'BqYE_anBgRi' },
+  vie: { almuerzo:'tt-7406550620842364166', cena:'CKtp9NoFTZw' },
+  sab: { almuerzo:'DcY1Hh2xfPT',            cena:'tt-7357000354573061382' },
+  dom: { almuerzo:'tt-7371202306903133446', cena:'tt-7186711240402570502' }
+};
+
+var LS_PLAN = 'mis_recetas_plan_v1';
+var LS_HAVE = 'mis_recetas_have_v1';
+
+function buildDefaultPlan(){
+  var p = {};
+  DAYS.forEach(function(d){
+    var def = DEFAULT_WEEK[d.k] || {};
+    p[d.k] = {
+      almuerzo: (def.almuerzo && BY_ID[def.almuerzo]) ? def.almuerzo : null,
+      cena: (def.cena && BY_ID[def.cena]) ? def.cena : null
+    };
+  });
+  return p;
+}
+
+function loadPlan(){
+  try{
+    var raw = localStorage.getItem(LS_PLAN);
+    if (!raw) return buildDefaultPlan();
+    var parsed = JSON.parse(raw);
+    var p = {};
+    DAYS.forEach(function(d){
+      var row = parsed[d.k] || {};
+      p[d.k] = {
+        almuerzo: (row.almuerzo && BY_ID[row.almuerzo]) ? row.almuerzo : null,
+        cena: (row.cena && BY_ID[row.cena]) ? row.cena : null
+      };
+    });
+    return p;
+  }catch(e){ return buildDefaultPlan(); }
+}
+function savePlan(){ try{ localStorage.setItem(LS_PLAN, JSON.stringify(planState.plan)); }catch(e){} }
+
+function loadHave(){
+  try{ return JSON.parse(localStorage.getItem(LS_HAVE) || '{}') || {}; }catch(e){ return {}; }
+}
+function saveHave(){ try{ localStorage.setItem(LS_HAVE, JSON.stringify(planState.have)); }catch(e){} }
+
+var planState = {
+  plan: loadPlan(),
+  have: loadHave(),
+  day: 'all',          /* 'all' | 'lun'..'dom' */
+  ingScope: 'week',    /* 'week' | 'day' */
+  ingMode: 'unified',  /* 'unified' | 'bydish' */
+  ingFilter: 'all',    /* 'all' | 'missing' | 'have' */
+  ingQ: '',
+  picker: null,        /* { day, slot, sub, q } */
+  detail: null,        /* { id, day, slot } */
+  lastBackup: null
+};
+
+/* Normalización inteligente de ingredientes para agrupar en Lista unificada */
+function ingCleanName(raw){
+  var s = String(raw||'').trim();
+  /* Quitar prefijos de sección tipo "Para la masa: ..." si los hubiera */
+  s = s.replace(/^para [^:]{2,30}:\s*/i, '');
+  /* Quitar aclaraciones entre paréntesis al final */
+  var core = s.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  /* Quitar cantidades iniciales y unidades comunes en español */
+  core = core.replace(/^(?:aprox\.?\s*)?(?:[\d½¼¾⅓⅔]+(?:[.,\/-][\d½¼¾⅓⅔]+)?\s*(?:a\s*[\d.,\/]+\s*)?)+/i, '');
+  core = core.replace(/^(?:kg|kilo|kilos|g|gr|grs|gramo|gramos|mg|ml|cc|l|lt|litro|litros|cda|cdas|cucharada|cucharadas|cdita|cditas|cucharadita|cucharaditas|taza|tazas|vaso|vasos|pizca|pizcas|chorro|chorrito|diente|dientes|feta|fetas|rodaja|rodajas|hoja|hojas|rama|ramas|ramita|ramitas|atado|atados|paquete|paquetes|lata|latas|sobre|sobres|unidad|unidades|u\.?|pote|potes|tapa|tapas|plancha|planchas|puñado|puñados|cabeza|cabezas)\b\.?\s*/i, '');
+  core = core.replace(/^(?:de|del|la|las|el|los|un|una|unos|unas)\s+/i, '');
+  core = core.replace(/\s*(?:a gusto|c\/n|cantidad necesaria|opcional|para freir|para freír|para pincelar|para decorar|para servir).*$/i, '');
+  core = core.replace(/[.,;:]+$/, '').trim();
+  return core || s;
+}
+
+function ingKey(raw){
+  var k = norm(ingCleanName(raw)).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  /* Singularización suave para básicos repetidos (cebollas->cebolla, huevos->huevo, papas->papa, tomates->tomate) */
+  if (k.length > 4 && /s$/.test(k) && !/(es|is|us|os)$/.test(k)) k = k.slice(0, -1);
+  if (k === 'huevos') k = 'huevo';
+  if (k === 'morrones') k = 'morron';
+  if (k === 'champinones') k = 'champinon';
+  return k || norm(raw);
+}
+
+function capFirst(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+/* Generador inteligente de semana variada sin repetidos ni subgrupos pegados */
+function shuffleArr(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function generateSmartWeek(){
+  var pool = shuffleArr(MAIN_POOL_PHOTO.length >= 14 ? MAIN_POOL_PHOTO : MAIN_POOL);
+  var used = {};
+  var newPlan = {};
+  DAYS.forEach(function(d){
+    var alm = null, cen = null;
+    for (var i = 0; i < pool.length; i++){
+      if (!used[pool[i].id]){ alm = pool[i]; used[alm.id] = 1; break; }
+    }
+    /* Para la cena, preferimos un subgrupo distinto al del almuerzo */
+    for (var j = 0; j < pool.length; j++){
+      if (!used[pool[j].id] && (!alm || pool[j].subgrupo !== alm.subgrupo)){ cen = pool[j]; used[cen.id] = 1; break; }
+    }
+    if (!cen){
+      for (var k = 0; k < pool.length; k++){
+        if (!used[pool[k].id]){ cen = pool[k]; used[cen.id] = 1; break; }
+      }
+    }
+    newPlan[d.k] = { almuerzo: alm ? alm.id : null, cena: cen ? cen.id : null };
+  });
+  return newPlan;
+}
+
+function shuffleSingleDay(dayKey){
+  var used = {};
+  DAYS.forEach(function(d){
+    if (d.k === dayKey) return;
+    if (planState.plan[d.k].almuerzo) used[planState.plan[d.k].almuerzo] = 1;
+    if (planState.plan[d.k].cena) used[planState.plan[d.k].cena] = 1;
+  });
+  var curAlm = planState.plan[dayKey].almuerzo, curCen = planState.plan[dayKey].cena;
+  var pool = shuffleArr(MAIN_POOL_PHOTO.length >= 14 ? MAIN_POOL_PHOTO : MAIN_POOL).filter(function(r){
+    return !used[r.id] && r.id !== curAlm && r.id !== curCen;
+  });
+  if (pool.length < 2) pool = shuffleArr(MAIN_POOL).filter(function(r){ return !used[r.id]; });
+  var alm = pool[0] || null;
+  var cen = null;
+  for (var i = 1; i < pool.length; i++){
+    if (!alm || pool[i].subgrupo !== alm.subgrupo){ cen = pool[i]; break; }
+  }
+  if (!cen) cen = pool[1] || null;
+  planState.plan[dayKey] = { almuerzo: alm ? alm.id : null, cena: cen ? cen.id : null };
+  savePlan();
+  renderPlanner();
+  var dObj = DAYS.find(function(x){ return x.k === dayKey; });
+  showToast('Nuevos platos para ' + (dObj ? dObj.label : dayKey));
+}
+
+function countPlannedMeals(){
+  var n = 0;
+  DAYS.forEach(function(d){
+    if (planState.plan[d.k].almuerzo) n++;
+    if (planState.plan[d.k].cena) n++;
+  });
+  return n;
+}
+
+function activeDaysForIngredients(){
+  if (planState.ingScope === 'day' && planState.day !== 'all'){
+    return DAYS.filter(function(d){ return d.k === planState.day; });
+  }
+  return DAYS;
+}
+
+function collectIngredients(){
+  var days = activeDaysForIngredients();
+  var byKey = {};
+  var unified = [];
+  var dishes = [];
+
+  days.forEach(function(d){
+    SLOTS.forEach(function(sl){
+      var rid = planState.plan[d.k][sl.k];
+      if (!rid || !BY_ID[rid]) return;
+      var r = BY_ID[rid];
+      var ings = r.ingredientes || [];
+      var dishItems = [];
+      ings.forEach(function(raw){
+        var txt = String(raw||'').trim();
+        if (!txt) return;
+        var k = ingKey(txt);
+        var slotTag = d.short + ' · ' + sl.short;
+        dishItems.push({ raw:txt, key:k, have:!!planState.have[k] });
+        if (!byKey[k]){
+          byKey[k] = {
+            key: k,
+            label: capFirst(ingCleanName(txt)),
+            entries: [],
+            have: !!planState.have[k]
+          };
+          unified.push(byKey[k]);
+        }
+        byKey[k].entries.push({ raw:txt, tag:slotTag, dish:r.nombre });
+      });
+      dishes.push({
+        day: d, slot: sl, recipe: r, items: dishItems
+      });
+    });
+  });
+
+  /* Si un grupo unificado tiene una sola entrada, mostrar su texto completo original */
+  unified.forEach(function(u){
+    if (u.entries.length === 1) u.display = u.entries[0].raw;
+    else u.display = u.label;
+  });
+
+  return { unified: unified, dishes: dishes };
+}
+
+/* ---------- Render Planificador ---------- */
+function renderDayPills(){
+  var h = '<button class="day-pill" type="button" data-day="all" aria-pressed="'+(planState.day==='all')+'">Toda la semana</button>';
+  DAYS.forEach(function(d){
+    var row = planState.plan[d.k];
+    var c = (row.almuerzo?1:0) + (row.cena?1:0);
+    var dotCls = c===2 ? 'full' : (c===1 ? 'part' : '');
+    h += '<button class="day-pill" type="button" data-day="'+d.k+'" aria-pressed="'+(planState.day===d.k)+'"><span class="dot '+dotCls+'"></span>'+d.short+'</button>';
+  });
+  $('dayPills').innerHTML = h;
+}
+
+function renderMealSlot(d, sl){
+  var rid = planState.plan[d.k][sl.k];
+  var r = rid ? BY_ID[rid] : null;
+  if (!r){
+    return '<div class="meal-slot empty-slot">'
+      + '<div class="empty-slot-info">'
+      + '<span class="meal-tag '+sl.cls+'">'+sl.ic+sl.label+'</span>'
+      + '<span class="empty-slot-txt">Comida libre / Afuera</span>'
+      + '</div>'
+      + '<button class="btn-glass accent sm" type="button" data-pick-day="'+d.k+'" data-pick-slot="'+sl.k+'">+ Elegir</button>'
+      + '</div>';
+  }
+  var foto = FOTOS[r.id];
+  var ingCount = (r.ingredientes||[]).length;
+  var thumbHtml = foto
+    ? '<img src="'+foto+'" alt="'+esc(r.nombre)+'" loading="lazy" decoding="async">'
+    : '<div class="medal">'+medal(r)+'</div>';
+
+  return '<div class="meal-slot">'
+    + '<button class="meal-thumb" type="button" data-detail-id="'+esc(r.id)+'" data-detail-day="'+d.k+'" data-detail-slot="'+sl.k+'" aria-label="Ver receta '+esc(r.nombre)+'">'+thumbHtml+'</button>'
+    + '<div class="meal-body">'
+      + '<div>'
+        + '<div class="meal-top"><span class="meal-tag '+sl.cls+'">'+sl.ic+sl.label+'</span><span class="meal-sub">'+esc(r.subgrupo)+'</span></div>'
+        + '<button class="meal-title" type="button" data-detail-id="'+esc(r.id)+'" data-detail-day="'+d.k+'" data-detail-slot="'+sl.k+'">'+esc(r.nombre)+'</button>'
+      + '</div>'
+      + '<div class="meal-foot">'
+        + '<span class="meal-ing-n">'+ingCount+' ingredientes</span>'
+        + '<div class="meal-btns">'
+          + '<button class="btn-glass sm" type="button" data-detail-id="'+esc(r.id)+'" data-detail-day="'+d.k+'" data-detail-slot="'+sl.k+'">Ver receta</button>'
+          + '<button class="btn-glass accent sm" type="button" data-pick-day="'+d.k+'" data-pick-slot="'+sl.k+'">Cambiar</button>'
+        + '</div>'
+      + '</div>'
+    + '</div>'
+  + '</div>';
+}
+
+function renderPlanGrid(){
+  var days = planState.day === 'all' ? DAYS : DAYS.filter(function(d){ return d.k === planState.day; });
+  var grid = $('planGrid');
+  grid.classList.toggle('single-day', planState.day !== 'all');
+  var h = '';
+  days.forEach(function(d, idx){
+    var row = planState.plan[d.k];
+    var cnt = (row.almuerzo?1:0) + (row.cena?1:0);
+    h += '<article class="glass-card day-card" style="--di:'+idx+';--day-accent:'+d.accent+'">'
+      + '<div class="day-head">'
+        + '<div class="day-head-left">'
+          + '<h3 class="day-name">'+d.label+'</h3>'
+          + '<span class="day-count'+(cnt===2?' full':'')+'">'+cnt+'/2</span>'
+        + '</div>'
+        + '<button class="day-mini-btn" type="button" data-shuffle-day="'+d.k+'" title="Cambiar platos de '+d.label+'">'+DICE_IC+'Rotar día</button>'
+      + '</div>'
+      + '<div class="meals-stack">'
+        + renderMealSlot(d, SLOTS[0])
+        + renderMealSlot(d, SLOTS[1])
+      + '</div>'
+    + '</article>';
+  });
+  grid.innerHTML = h;
+}
+
+function renderIngredients(){
+  var data = collectIngredients();
+  var total = data.unified.length;
+  var haveCount = data.unified.filter(function(u){ return u.have; }).length;
+  var missingCount = total - haveCount;
+  var pct = total ? Math.round((haveCount / total) * 100) : 0;
+
+  var mealsN = countPlannedMeals();
+  $('modePlanCount').textContent = mealsN;
+
+  /* Summary pills en el hero del planificador */
+  var allWeekData = (planState.ingScope === 'week') ? data : (function(){
+    var prev = planState.ingScope; planState.ingScope = 'week';
+    var res = collectIngredients(); planState.ingScope = prev; return res;
+  })();
+  var wTotal = allWeekData.unified.length;
+  var wHave = allWeekData.unified.filter(function(u){ return u.have; }).length;
+  var wMiss = wTotal - wHave;
+
+  $('planSummaryPills').innerHTML =
+    '<span class="stat-pill"><b>'+mealsN+' / 14</b> comidas armadas</span>'
+    + '<button class="stat-pill jump" type="button" id="btnJumpIng"><b>'+wHave+' / '+wTotal+'</b> ingredientes listos · '+(wMiss ? 'Faltan '+wMiss : '¡Todo listo!')+' ↓</button>';
+  var jumpBtn = $('btnJumpIng');
+  if (jumpBtn) jumpBtn.addEventListener('click', function(){
+    $('ingSection').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  /* Scope toggle */
+  var scopeHtml = '<button class="seg-btn" type="button" data-iscope="week" aria-pressed="'+(planState.ingScope==='week')+'">Toda la semana</button>';
+  if (planState.day !== 'all'){
+    var dObj = DAYS.find(function(x){ return x.k === planState.day; });
+    scopeHtml += '<button class="seg-btn" type="button" data-iscope="day" aria-pressed="'+(planState.ingScope==='day')+'">Solo '+(dObj?dObj.label:'este día')+'</button>';
+  }
+  $('ingScopeGroup').innerHTML = scopeHtml;
+
+  /* Progreso y subtítulo */
+  var scopeLbl = (planState.ingScope==='day' && planState.day!=='all')
+    ? 'de ' + (DAYS.find(function(x){return x.k===planState.day;})||{}).label
+    : 'de toda la semana';
+  $('ingSub').innerHTML = total
+    ? '<b>'+haveCount+' / '+total+'</b> ingredientes listos '+scopeLbl+' · ' + (missingCount ? 'Faltan <b>'+missingCount+'</b> por conseguir' : '<b>¡Ya tenés todo listo!</b>')
+    : 'Elegí al menos una receta para ver los ingredientes.';
+
+  $('progLabel').textContent = total ? (haveCount + ' de ' + total + ' tildados (' + scopeLbl + ')') : 'Sin ingredientes todavía';
+  $('progPct').textContent = pct + '%';
+  $('progFill').style.width = pct + '%';
+
+  $('cntAll').textContent = total;
+  $('cntMissing').textContent = missingCount;
+  $('cntHave').textContent = haveCount;
+
+  /* Sincronizar botones de modo y filtro */
+  $('ingModeGroup').querySelectorAll('.seg-btn').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.imode === planState.ingMode);
+  });
+  $('ingFilterGroup').querySelectorAll('.seg-btn').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.ifilter === planState.ingFilter);
+  });
+
+  var q = norm(planState.ingQ.trim());
+
+  if (!total){
+    $('ingList').innerHTML = '<div class="ing-empty">No hay comidas cargadas en este alcance. Tocá <b>+ Elegir</b> en cualquier día o usá <b>Generar otra semana</b>.</div>';
+    return;
+  }
+
+  if (planState.ingMode === 'unified'){
+    var items = data.unified.filter(function(u){
+      if (planState.ingFilter === 'missing' && u.have) return false;
+      if (planState.ingFilter === 'have' && !u.have) return false;
+      if (q){
+        var hay = norm(u.display + ' ' + u.entries.map(function(e){return e.raw+' '+e.dish;}).join(' '));
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    /* Orden: primero los que faltan, luego los que ya tiene (cuando filtro = all) */
+    if (planState.ingFilter === 'all'){
+      items.sort(function(a,b){ return (a.have===b.have) ? 0 : (a.have ? 1 : -1); });
+    }
+
+    if (!items.length){
+      $('ingList').innerHTML = '<div class="ing-empty">' + (planState.ingFilter==='missing' && !q ? '¡Genial! Ya tildaste todos los ingredientes.' : 'Ningún ingrediente coincide con este filtro.') + '</div>';
+      return;
+    }
+
+    var h = '<div class="ing-grid">';
+    items.forEach(function(u){
+      var multi = u.entries.length > 1;
+      var tags = [];
+      u.entries.forEach(function(e){ if (tags.indexOf(e.tag) < 0) tags.push(e.tag); });
+      h += '<button class="ing-item'+(u.have?' have':'')+'" type="button" data-ing-key="'+esc(u.key)+'" aria-pressed="'+u.have+'">'
+        + '<span class="ing-chk">'+CHK_IC+'</span>'
+        + '<span class="ing-txt">'
+          + '<span class="ing-main">'+esc(u.display)+'</span>'
+          + (multi ? '<div class="ing-details">'+u.entries.map(function(e){ return esc(e.raw)+' <span style="opacity:.7">('+esc(e.tag)+')</span>'; }).join(' · ')+'</div>' : '')
+          + '<div class="ing-meta-row">'
+            + (multi ? '<span class="ing-badge multi">×'+u.entries.length+' platos</span>' : '')
+            + tags.slice(0, 4).map(function(t){ return '<span class="ing-badge">'+esc(t)+'</span>'; }).join('')
+            + (tags.length > 4 ? '<span class="ing-badge">+'+(tags.length-4)+'</span>' : '')
+          + '</div>'
+        + '</span>'
+      + '</button>';
+    });
+    h += '</div>';
+    $('ingList').innerHTML = h;
+  } else {
+    /* Vista Por plato */
+    var gh = '<div class="dish-groups">', renderedGroups = 0;
+    data.dishes.forEach(function(dg){
+      var filtered = dg.items.filter(function(it){
+        if (planState.ingFilter === 'missing' && it.have) return false;
+        if (planState.ingFilter === 'have' && !it.have) return false;
+        if (q && norm(it.raw + ' ' + dg.recipe.nombre).indexOf(q) < 0) return false;
+        return true;
+      });
+      if (!filtered.length) return;
+      renderedGroups++;
+      var foto = FOTOS[dg.recipe.id];
+      var allHave = dg.items.length > 0 && dg.items.every(function(it){ return it.have; });
+      gh += '<div class="dish-group">'
+        + '<div class="dish-group-head">'
+          + '<div class="dish-group-title">'
+            + (foto ? '<div class="dish-group-thumb"><img src="'+foto+'" alt="" loading="lazy"></div>' : '')
+            + '<div><div class="dish-group-slot">'+dg.day.label+' · '+dg.slot.label+'</div><h4 class="dish-group-name">'+esc(dg.recipe.nombre)+'</h4></div>'
+          + '</div>'
+          + '<button class="btn-glass sm" type="button" data-toggle-dish="'+esc(dg.recipe.id)+'" data-set-have="'+(!allHave)+'">'+(allHave?'Destildar plato':'Ya tengo todo')+'</button>'
+        + '</div>'
+        + '<div class="ing-grid">';
+      filtered.forEach(function(it){
+        gh += '<button class="ing-item'+(it.have?' have':'')+'" type="button" data-ing-key="'+esc(it.key)+'" aria-pressed="'+it.have+'">'
+          + '<span class="ing-chk">'+CHK_IC+'</span>'
+          + '<span class="ing-txt"><span class="ing-main">'+esc(it.raw)+'</span></span>'
+        + '</button>';
+      });
+      gh += '</div></div>';
+    });
+    gh += '</div>';
+    $('ingList').innerHTML = renderedGroups ? gh : '<div class="ing-empty">Ningún ingrediente coincide con este filtro.</div>';
+  }
+}
+
+function renderPlanner(){
+  renderDayPills();
+  renderPlanGrid();
+  renderIngredients();
+}
+
+/* ---------- Modal: Selector de receta salada ---------- */
+function findRecipeInPlan(rid){
+  var where = [];
+  DAYS.forEach(function(d){
+    SLOTS.forEach(function(sl){
+      if (planState.plan[d.k][sl.k] === rid) where.push(d.short + ' ' + sl.short);
+    });
+  });
+  return where;
+}
+
+function openPicker(dayKey, slotKey){
+  planState.picker = { day: dayKey, slot: slotKey, sub: null, q: '' };
+  var dObj = DAYS.find(function(x){ return x.k === dayKey; });
+  var slObj = SLOTS.find(function(x){ return x.k === slotKey; });
+  $('pickerTitle').textContent = 'Elegir receta salada';
+  $('pickerSub').textContent = (dObj?dObj.label:dayKey) + ' · ' + (slObj?slObj.label:slotKey);
+  $('pickerQ').value = '';
+  renderPicker();
+  openModal('pickerModal');
+  setTimeout(function(){ $('pickerQ').focus(); }, 60);
+}
+
+function renderPicker(){
+  var pk = planState.picker; if (!pk) return;
+  var q = norm(pk.q.trim());
+
+  var subs = ORDER.salada || [];
+  var ch = '<button class="chip" type="button" data-psub="" aria-pressed="'+(!pk.sub)+'">Todas<span class="n">'+SALADAS.length+'</span></button>';
+  subs.forEach(function(s){
+    var n = SALADAS.filter(function(r){ return r.subgrupo === s; }).length;
+    ch += '<button class="chip" type="button" data-psub="'+esc(s)+'" aria-pressed="'+(pk.sub===s)+'">'+esc(s)+'<span class="n">'+n+'</span></button>';
+  });
+  $('pickerChips').innerHTML = ch;
+
+  var list = SALADAS.filter(function(r){
+    if (pk.sub && r.subgrupo !== pk.sub) return false;
+    if (q){
+      var terms = q.split(/\s+/);
+      for (var i=0;i<terms.length;i++) if (r._hay.indexOf(terms[i]) < 0) return false;
+    }
+    return true;
+  });
+
+  var h = '<button class="picker-item clear-slot" type="button" data-choose-id="">✕ Dejar libre / Comer afuera</button>';
+  if (!list.length){
+    h += '<div class="ing-empty">No encontramos recetas saladas con esa búsqueda.</div>';
+  } else {
+    list.forEach(function(r){
+      var foto = FOTOS[r.id];
+      var where = findRecipeInPlan(r.id);
+      h += '<button class="picker-item" type="button" data-choose-id="'+esc(r.id)+'">'
+        + '<div class="picker-thumb">'+(foto ? '<img src="'+foto+'" alt="" loading="lazy">' : medal(r))+'</div>'
+        + '<div class="picker-info">'
+          + '<div class="picker-name">'+esc(r.nombre)+'</div>'
+          + '<div class="picker-meta">'
+            + '<span>'+esc(r.subgrupo)+'</span>'
+            + '<span>· '+(r.ingredientes||[]).length+' ing.</span>'
+            + (where.length ? '<span class="picker-used">En '+esc(where.join(', '))+'</span>' : '')
+          + '</div>'
+        + '</div>'
+      + '</button>';
+    });
+  }
+  $('pickerList').innerHTML = h;
+}
+
+/* ---------- Modal: Detalle de receta ---------- */
+function openDetail(rid, dayKey, slotKey){
+  var r = BY_ID[rid]; if (!r) return;
+  planState.detail = { id: rid, day: dayKey || null, slot: slotKey || null };
+  var dObj = DAYS.find(function(x){ return x.k === dayKey; });
+  var slObj = SLOTS.find(function(x){ return x.k === slotKey; });
+
+  $('detailTitle').textContent = r.nombre;
+  $('detailSub').textContent = (dObj && slObj ? (dObj.label + ' · ' + slObj.label + ' · ') : '') + r.subgrupo;
+
+  var foto = FOTOS[r.id];
+  var h = '';
+  if (foto) h += '<div class="detail-photo"><img src="'+foto+'" alt="'+esc(r.nombre)+'"></div>';
+  h += '<div class="detail-meta"><span class="author">'+esc(r.autor)+'</span>'
+     + '<a class="ig" href="'+esc(srcLink(r))+'" target="_blank" rel="noopener noreferrer">'+(isTT(r)?TT:IG)+(isTT(r)?'Ver en TikTok':'Ver en Instagram')+'</a></div>';
+  if (r.nota) h += '<p class="nota" style="margin:0 0 12px"><b>Apunte</b>'+esc(r.nota)+'</p>';
+  h += '<div class="recipe" style="padding:0;opacity:1;transform:none">';
+  if (r.ingredientes && r.ingredientes.length){
+    h += '<h4>Ingredientes <span style="font-family:var(--body);font-size:.68rem;color:var(--muted);letter-spacing:.08em;text-transform:none">(tocá para tildar)</span></h4><ul class="ing">';
+    r.ingredientes.forEach(function(x){
+      var k = ingKey(x), hv = !!planState.have[k];
+      h += '<li class="detail-ing-li'+(hv?' have-item':'')+'" data-detail-ing="'+esc(k)+'"><span>'+esc(x)+'</span>'+(hv?'<span class="detail-ing-tag">✓ Tengo</span>':'')+'</li>';
+    });
+    h += '</ul>';
+  }
+  if (r.pasos && r.pasos.length){
+    h += '<h4>Pasos</h4><ol class="pasos">' + r.pasos.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') + '</ol>';
+  }
+  if (r.fuente) h += '<p class="fuente">Fuente: '+esc(r.fuente)+'</p>';
+  h += '</div>';
+  $('detailBody').innerHTML = h;
+
+  var fh = '';
+  if (dayKey && slotKey){
+    fh += '<button class="btn-glass accent sm" type="button" id="btnDetailChange">Cambiar este plato</button>';
+  }
+  fh += '<button class="btn-glass sm" type="button" data-close="detailModal">Cerrar</button>';
+  $('detailFoot').innerHTML = fh;
+
+  var chBtn = $('btnDetailChange');
+  if (chBtn) chBtn.addEventListener('click', function(){
+    closeModal('detailModal');
+    openPicker(dayKey, slotKey);
+  });
+
+  openModal('detailModal');
+}
+
+function openModal(id){
+  $(id).classList.add('open');
+  document.body.classList.add('modal-open');
+}
+function closeModal(id){
+  $(id).classList.remove('open');
+  if (!$('pickerModal').classList.contains('open') && !$('detailModal').classList.contains('open')){
+    document.body.classList.remove('modal-open');
+  }
+}
+
+/* ---------- Toast ---------- */
+var toastTmr;
+function showToast(msg, undoLabel, undoFn){
+  var el = $('toast');
+  el.innerHTML = '<span>'+esc(msg)+'</span>' + (undoLabel ? '<button type="button" id="toastUndo">'+esc(undoLabel)+'</button>' : '');
+  el.classList.add('show');
+  if (undoLabel && undoFn){
+    var ub = $('toastUndo');
+    if (ub) ub.addEventListener('click', function(){ undoFn(); el.classList.remove('show'); });
+  }
+  clearTimeout(toastTmr);
+  toastTmr = setTimeout(function(){ el.classList.remove('show'); }, undoLabel ? 5500 : 2800);
+}
+
+/* ---------- Cambio de modo (Recetario / Planificación semanal) ---------- */
+function setMode(mode, skipHash){
+  state.mode = (mode === 'plan') ? 'plan' : 'recetario';
+  var isPlan = state.mode === 'plan';
+  document.body.classList.toggle('mode-plan', isPlan);
+  $('modeRec').setAttribute('aria-selected', !isPlan);
+  $('modePlan').setAttribute('aria-selected', isPlan);
+  $('recetarioView').classList.toggle('hidden', isPlan);
+  $('plannerView').classList.toggle('hidden', !isPlan);
+  if (isPlan) renderPlanner();
+  if (!skipHash){
+    try{
+      if (isPlan && location.hash !== '#plan') history.replaceState(null, '', '#plan');
+      else if (!isPlan && (location.hash === '#plan' || location.hash === '#planificacion')) history.replaceState(null, '', location.pathname + location.search);
+    }catch(e){}
+  }
+}
+
+/* ---------- Eventos globales ---------- */
+$('modeSwitch').addEventListener('click', function(e){
+  var b = e.target.closest('.mode-btn'); if (!b) return;
+  setMode(b.dataset.mode);
+  scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+});
+
+/* Eventos Recetario (intactos) */
 var tmr;
 $('q').addEventListener('input', function(e){
   $('searchBox').classList.toggle('has', !!e.target.value);
@@ -848,6 +1937,173 @@ $('list').addEventListener('click', function(e){
   b.querySelector('.lbl').textContent = open ? 'Ocultar receta' : 'Ver receta';
   if (!open && c.getBoundingClientRect().top < 0) c.scrollIntoView({behavior: reduce?'auto':'smooth', block:'start'});
 });
+
+/* Eventos Planificador */
+$('dayPills').addEventListener('click', function(e){
+  var b = e.target.closest('.day-pill'); if (!b) return;
+  planState.day = b.dataset.day;
+  if (planState.day === 'all') planState.ingScope = 'week';
+  renderPlanner();
+});
+
+$('btnShuffleWeek').addEventListener('click', function(){
+  planState.lastBackup = JSON.parse(JSON.stringify(planState.plan));
+  planState.plan = generateSmartWeek();
+  savePlan();
+  renderPlanner();
+  showToast('Nueva semana salada generada', 'Deshacer', function(){
+    if (planState.lastBackup){ planState.plan = planState.lastBackup; savePlan(); renderPlanner(); }
+  });
+});
+
+$('btnClearWeek').addEventListener('click', function(){
+  planState.lastBackup = JSON.parse(JSON.stringify(planState.plan));
+  DAYS.forEach(function(d){ planState.plan[d.k] = { almuerzo:null, cena:null }; });
+  savePlan();
+  renderPlanner();
+  showToast('Semana limpiada', 'Deshacer', function(){
+    if (planState.lastBackup){ planState.plan = planState.lastBackup; savePlan(); renderPlanner(); }
+  });
+});
+
+$('planGrid').addEventListener('click', function(e){
+  var sh = e.target.closest('[data-shuffle-day]');
+  if (sh){ shuffleSingleDay(sh.dataset.shuffleDay); return; }
+  var pk = e.target.closest('[data-pick-day]');
+  if (pk){ openPicker(pk.dataset.pickDay, pk.dataset.pickSlot); return; }
+  var dt = e.target.closest('[data-detail-id]');
+  if (dt){ openDetail(dt.dataset.detailId, dt.dataset.detailDay, dt.dataset.detailSlot); return; }
+});
+
+/* Eventos Ingredientes */
+$('ingScopeGroup').addEventListener('click', function(e){
+  var b = e.target.closest('.seg-btn'); if (!b) return;
+  planState.ingScope = b.dataset.iscope;
+  renderIngredients();
+});
+$('ingModeGroup').addEventListener('click', function(e){
+  var b = e.target.closest('.seg-btn'); if (!b) return;
+  planState.ingMode = b.dataset.imode;
+  renderIngredients();
+});
+$('ingFilterGroup').addEventListener('click', function(e){
+  var b = e.target.closest('.seg-btn'); if (!b) return;
+  planState.ingFilter = b.dataset.ifilter;
+  renderIngredients();
+});
+$('ingQ').addEventListener('input', function(e){
+  planState.ingQ = e.target.value;
+  renderIngredients();
+});
+
+$('ingList').addEventListener('click', function(e){
+  var td = e.target.closest('[data-toggle-dish]');
+  if (td){
+    var r = BY_ID[td.dataset.toggleDish];
+    var setTo = td.dataset.setHave === 'true';
+    if (r && r.ingredientes){
+      r.ingredientes.forEach(function(x){
+        var k = ingKey(x);
+        if (setTo) planState.have[k] = true; else delete planState.have[k];
+      });
+      saveHave();
+      renderIngredients();
+    }
+    return;
+  }
+  var item = e.target.closest('[data-ing-key]');
+  if (item){
+    var k = item.dataset.ingKey;
+    if (planState.have[k]) delete planState.have[k]; else planState.have[k] = true;
+    saveHave();
+    renderIngredients();
+  }
+});
+
+$('btnCopyMissing').addEventListener('click', function(){
+  var data = collectIngredients();
+  var missing = data.unified.filter(function(u){ return !u.have; });
+  if (!missing.length){ showToast('¡No te falta ningún ingrediente!'); return; }
+  var scopeTxt = (planState.ingScope === 'day' && planState.day !== 'all')
+    ? (DAYS.find(function(x){return x.k===planState.day;})||{}).label
+    : 'la semana';
+  var lines = ['Lista de compras (' + scopeTxt + '):'];
+  missing.forEach(function(u){
+    if (u.entries.length === 1) lines.push('- ' + u.entries[0].raw);
+    else lines.push('- ' + u.label + ' (' + u.entries.map(function(e){ return e.raw; }).join(' + ') + ')');
+  });
+  var text = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      showToast('Copiado al portapapeles (' + missing.length + ' ingredientes)');
+    }).catch(function(){ fallbackCopy(text, missing.length); });
+  } else {
+    fallbackCopy(text, missing.length);
+  }
+});
+
+function fallbackCopy(text, n){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); showToast('Copiado al portapapeles (' + n + ' ingredientes)'); }
+  catch(e){ showToast('No se pudo copiar automáticamente'); }
+  document.body.removeChild(ta);
+}
+
+$('btnUncheckAll').addEventListener('click', function(){
+  var prevHave = JSON.parse(JSON.stringify(planState.have));
+  if (planState.ingScope === 'day' && planState.day !== 'all'){
+    collectIngredients().unified.forEach(function(u){ delete planState.have[u.key]; });
+  } else {
+    planState.have = {};
+  }
+  saveHave();
+  renderIngredients();
+  showToast('Ingredientes destildados', 'Deshacer', function(){
+    planState.have = prevHave; saveHave(); renderIngredients();
+  });
+});
+
+/* Eventos Modales */
+$('pickerQ').addEventListener('input', function(e){
+  if (!planState.picker) return;
+  planState.picker.q = e.target.value;
+  renderPicker();
+});
+$('pickerChips').addEventListener('click', function(e){
+  var c = e.target.closest('.chip'); if (!c || !planState.picker) return;
+  planState.picker.sub = c.dataset.psub || null;
+  renderPicker();
+});
+$('pickerList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-choose-id]'); if (!b || !planState.picker) return;
+  var id = b.dataset.chooseId || null;
+  planState.plan[planState.picker.day][planState.picker.slot] = id;
+  savePlan();
+  closeModal('pickerModal');
+  renderPlanner();
+  showToast(id && BY_ID[id] ? ('Sumado: ' + BY_ID[id].nombre) : 'Espacio liberado');
+});
+
+$('detailBody').addEventListener('click', function(e){
+  var li = e.target.closest('[data-detail-ing]'); if (!li || !planState.detail) return;
+  var k = li.dataset.detailIng;
+  if (planState.have[k]) delete planState.have[k]; else planState.have[k] = true;
+  saveHave();
+  renderIngredients();
+  openDetail(planState.detail.id, planState.detail.day, planState.detail.slot);
+});
+
+['pickerModal','detailModal'].forEach(function(mid){
+  $(mid).addEventListener('click', function(e){
+    if (e.target === $(mid) || e.target.closest('[data-close="'+mid+'"]')) closeModal(mid);
+  });
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){ closeModal('pickerModal'); closeModal('detailModal'); }
+});
+
 var topBtn = $('top');
 window.addEventListener('scroll', function(){ topBtn.classList.toggle('show', scrollY > 700); }, {passive:true});
 topBtn.addEventListener('click', function(){ scrollTo({top:0, behavior: reduce?'auto':'smooth'}); });
@@ -855,11 +2111,17 @@ topBtn.addEventListener('click', function(){ scrollTo({top:0, behavior: reduce?'
 /* Estadísticas del encabezado */
 var nd = RECETAS.filter(function(r){return r.grupo==='dulce';}).length;
 $('stats').innerHTML = '<div><b>'+RECETAS.length+'</b>recetas</div><div><b>'+nd+'</b>dulces</div><div><b>'+(RECETAS.length-nd)+'</b>saladas</div>';
+$('modeRecCount').textContent = RECETAS.length;
+$('modePlanCount').textContent = countPlannedMeals();
 
-/* Abrir una receta por hash: mis-recetas.html#DZ3crhNxgzk */
+/* Inicialización y soporte de hash */
 render();
-if (location.hash){ var el = document.querySelector('.card[data-id="'+CSS.escape(location.hash.slice(1))+'"]');
-  if (el){ var tg = el.querySelector('.toggle'); if (tg) tg.click(); el.scrollIntoView(); } }
+if (location.hash === '#plan' || location.hash === '#planificacion'){
+  setMode('plan', true);
+} else if (location.hash){
+  var el = document.querySelector('.card[data-id="'+CSS.escape(location.hash.slice(1))+'"]');
+  if (el){ var tg = el.querySelector('.toggle'); if (tg) tg.click(); el.scrollIntoView(); }
+}
 })();
 </script>
 </body>
